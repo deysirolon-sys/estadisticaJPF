@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard Estudiantil — I.E. Julio Pérez Ferrero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --green: #16A34A;
+  --green-d: #15803d;
+  --green-l: #dcfce7;
+  --green-ll: #f0fdf4;
+  --blue: #2563EB;
+  --blue-l: #dbeafe;
+  --pink: #EC4899;
+  --pink-l: #fce7f3;
+  --violet: #7C3AED;
+  --violet-l: #ede9fe;
+  --amber: #D97706;
+  --amber-l: #fef3c7;
+  --teal: #0891B2;
+  --teal-l: #cffafe;
+  --gray-50: #f8fafc;
+  --gray-100: #f1f5f9;
+  --gray-200: #e2e8f0;
+  --gray-300: #cbd5e1;
+  --gray-400: #94a3b8;
+  --gray-500: #64748b;
+  --gray-600: #475569;
+  --gray-700: #334155;
+  --gray-800: #1e293b;
+  --gray-900: #0f172a;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.05);
+  --shadow-md: 0 4px 12px rgba(0,0,0,.08), 0 2px 6px rgba(0,0,0,.05);
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--gray-50);
+  color: var(--gray-800);
+  font-size: 15px;
+  line-height: 1.6;
+}
+h1,h2,h3,h4,h5 { font-family: 'Syne', sans-serif; }
+
+/* ── HEADER ── */
+.header {
+  background: var(--green);
+  color: #fff;
+  padding: 0;
+}
+.header-top {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 20px 32px 16px;
+}
+.logo-wrap {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  border: 2px solid rgba(255,255,255,.3);
+}
+.logo-wrap img { width: 68px; height: 68px; object-fit: cover; border-radius: 50%; }
+.header-text { flex: 1; }
+.header-text .institution {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  opacity: .8;
+  margin-bottom: 2px;
+}
+.header-text h1 {
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.header-text .subtitle {
+  font-size: 13px;
+  opacity: .75;
+  margin-top: 2px;
+}
+.header-badge {
+  background: rgba(255,255,255,.18);
+  border: 1px solid rgba(255,255,255,.3);
+  border-radius: 999px;
+  padding: 6px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.header-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 1px solid rgba(255,255,255,.18);
+}
+.hstat {
+  padding: 14px 20px;
+  border-right: 1px solid rgba(255,255,255,.18);
+  text-align: center;
+}
+.hstat:last-child { border-right: none; }
+.hstat .val {
+  font-family: 'Syne', sans-serif;
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1;
+}
+.hstat .lbl {
+  font-size: 11px;
+  opacity: .75;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  margin-top: 2px;
+}
+
+/* ── NAV ── */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: #fff;
+  border-bottom: 2px solid var(--green);
+  box-shadow: 0 2px 8px rgba(0,0,0,.07);
+  display: flex;
+  overflow-x: auto;
+  gap: 0;
+}
+.nav-btn {
+  flex: 1;
+  min-width: 140px;
+  padding: 14px 16px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-family: 'Syne', sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--gray-500);
+  text-align: center;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -2px;
+  transition: all .18s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.nav-btn .dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.nav-btn:hover { color: var(--gray-800); background: var(--gray-50); }
+.nav-btn.active { color: var(--green); border-bottom-color: var(--green); background: var(--green-ll); }
+
+/* ── SECTIONS ── */
+.section { display: none; padding: 28px 32px 48px; }
+.section.active { display: block; }
+
+.sec-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 24px;
+  padding-bottom: 20px;
+  border-bottom: 2px solid var(--gray-100);
+}
+.sec-header .icon-box {
+  width: 48px; height: 48px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  flex-shrink: 0;
+}
+.sec-header h2 {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--gray-900);
+  line-height: 1.1;
+}
+.sec-header p {
+  font-size: 13px;
+  color: var(--gray-500);
+  margin-top: 2px;
+}
+
+/* ── TILES ── */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 14px;
+  margin-bottom: 28px;
+}
+.tile {
+  background: #fff;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  box-shadow: var(--shadow-sm);
+}
+.tile .t-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--gray-500);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  margin-bottom: 6px;
+}
+.tile .t-val {
+  font-family: 'Syne', sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--gray-900);
+}
+.tile .t-sub {
+  font-size: 12px;
+  color: var(--gray-500);
+  margin-top: 4px;
+}
+.tile.accent-green { border-left: 4px solid var(--green); }
+.tile.accent-blue  { border-left: 4px solid var(--blue); }
+.tile.accent-pink  { border-left: 4px solid var(--pink); }
+.tile.accent-violet{ border-left: 4px solid var(--violet); }
+.tile.accent-amber { border-left: 4px solid var(--amber); }
+.tile.accent-teal  { border-left: 4px solid var(--teal); }
+
+/* ── CHARTS GRID ── */
+.charts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+  margin-bottom: 28px;
+}
+.chart-card {
+  background: #fff;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+}
+.chart-card h4 {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gray-700);
+  margin-bottom: 16px;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+.chart-card canvas { width: 100% !important; }
+.chart-card.full { grid-column: 1 / -1; }
+
+/* ── FOOTER ── */
+.footer {
+  background: var(--gray-800);
+  color: rgba(255,255,255,.65);
+  text-align: center;
+  padding: 20px 32px;
+  font-size: 12px;
+}
+.footer strong { color: #fff; }
+
+/* responsive */
+@media (max-width: 700px) {
+  .header-top { padding: 16px; gap: 12px; }
+  .header-text h1 { font-size: 17px; }
+  .header-stats { grid-template-columns: repeat(2,1fr); }
+  .section { padding: 20px 16px 40px; }
+  .nav-btn { min-width: 100px; font-size: 11px; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-top">
+    <div class="logo-wrap">
+      <img src="data:image/jpeg;base64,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" alt="Escudo JPF">
+    </div>
+    <div class="header-text">
+      <div class="institution">Institución Educativa</div>
+      <h1>Julio Pérez Ferrero</h1>
+      <div class="subtitle">Cúcuta, Norte de Santander · Reporte 2026</div>
+    </div>
+    <div class="header-badge">🌱 Territorio Julista</div>
+  </div>
+  <div class="header-stats">
+    <div class="hstat">
+      <div class="val">2.418</div>
+      <div class="lbl">Estudiantes</div>
+    </div>
+    <div class="hstat">
+      <div class="val">4</div>
+      <div class="lbl">Sedes</div>
+    </div>
+    <div class="hstat">
+      <div class="val">51.4%</div>
+      <div class="lbl">Mujeres</div>
+    </div>
+    <div class="hstat">
+      <div class="val">15.2</div>
+      <div class="lbl">Edad promedio</div>
+    </div>
+  </div>
+</header>
+
+<!-- NAV -->
+<nav class="nav">
+  <button class="nav-btn active" onclick="showSec('d1', this)">
+    <span class="dot" style="background:var(--green)"></span>
+    D1 · Identidad
+  </button>
+  <button class="nav-btn" onclick="showSec('d2', this)">
+    <span class="dot" style="background:var(--blue)"></span>
+    D2 · Diversidad
+  </button>
+  <button class="nav-btn" onclick="showSec('d3', this)">
+    <span class="dot" style="background:var(--pink)"></span>
+    D3 · Inclusión
+  </button>
+  <button class="nav-btn" onclick="showSec('d4', this)">
+    <span class="dot" style="background:var(--violet)"></span>
+    D4 · Territorio
+  </button>
+  <button class="nav-btn" onclick="showSec('d5', this)">
+    <span class="dot" style="background:var(--amber)"></span>
+    D5 · Transformación
+  </button>
+</nav>
+
+<!-- ══════════════════════════════════════════
+     D1 · IDENTIDAD ESTUDIANTIL
+════════════════════════════════════════════ -->
+<section id="d1" class="section active">
+  <div class="sec-header">
+    <div class="icon-box" style="background:var(--green-l)">🌱</div>
+    <div>
+      <h2>D1 · Identidad Estudiantil</h2>
+      <p>Caracterización general de la comunidad estudiantil de la institución</p>
+    </div>
+  </div>
+
+  <div class="tiles">
+    <div class="tile accent-green">
+      <div class="t-label">Total estudiantes</div>
+      <div class="t-val">2.418</div>
+      <div class="t-sub">Corte Dic 2, 2026</div>
+    </div>
+    <div class="tile accent-green">
+      <div class="t-label">Femenino</div>
+      <div class="t-val">1.243</div>
+      <div class="t-sub">51.4% de la matrícula</div>
+    </div>
+    <div class="tile accent-green">
+      <div class="t-label">Masculino</div>
+      <div class="t-val">1.175</div>
+      <div class="t-sub">48.6% de la matrícula</div>
+    </div>
+    <div class="tile accent-green">
+      <div class="t-label">Edad promedio</div>
+      <div class="t-val">15.2</div>
+      <div class="t-sub">años</div>
+    </div>
+    <div class="tile accent-green">
+      <div class="t-label">Sede principal</div>
+      <div class="t-val">1.086</div>
+      <div class="t-sub">Nuevo Horizonte</div>
+    </div>
+    <div class="tile accent-green">
+      <div class="t-label">Jornada mañana</div>
+      <div class="t-val">1.080</div>
+      <div class="t-sub">44.7%</div>
+    </div>
+  </div>
+
+  <div class="charts-grid">
+    <div class="chart-card">
+      <h4>Estudiantes por sede</h4>
+      <canvas id="c-sede" height="220"></canvas>
+    </div>
+    <div class="chart-card">
+      <h4>Distribución por género</h4>
+      <canvas id="c-genero" height="220"></canvas>
+    </div>
+    <div class="chart-card">
+      <h4>Jornada por sede</h4>
+      <canvas id="c-jornada" height="220"></canvas>
+    </div>
+    <div class="chart-card">
+      <h4>Rango de edades</h4>
+      <canvas id="c-edades" height="220"></canvas>
+    </div>
+    <div class="chart-card full">
+      <h4>Estudiantes por grado</h4>
+      <canvas id="c-grado" height="180"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     D2 · DIVERSIDAD
+════════════════════════════════════════════ -->
+<section id="d2" class="section">
+  <div class="sec-header">
+    <div class="icon-box" style="background:var(--blue-l)">🎨</div>
+    <div>
+      <h2>D2 · Diversidad e Interculturalidad</h2>
+      <p>Procedencia, territorio, identidad cultural y creencias de la comunidad</p>
+    </div>
+  </div>
+
+  <div class="tiles">
+    <div class="tile accent-blue">
+      <div class="t-label">Colombianos</div>
+      <div class="t-val">1.994</div>
+      <div class="t-sub">82.5% del total</div>
+    </div>
+    <div class="tile accent-blue">
+      <div class="t-label">Venezolanos</div>
+      <div class="t-val">417</div>
+      <div class="t-sub">17.2% del total</div>
+    </div>
+    <div class="tile accent-blue">
+      <div class="t-label">Desplazados</div>
+      <div class="t-val">286</div>
+      <div class="t-sub">11.8% de matrícula</div>
+    </div>
+    <div class="tile accent-blue">
+      <div class="t-label">Sector urbano</div>
+      <div class="t-val">2.257</div>
+      <div class="t-sub">93.3% del total</div>
+    </div>
+    <div class="tile accent-blue">
+      <div class="t-label">Sector rural</div>
+      <div class="t-val">72</div>
+      <div class="t-sub">3.0%</div>
+    </div>
+    <div class="tile accent-blue">
+      <div class="t-label">Grupos étnicos</div>
+      <div class="t-val">9</div>
+      <div class="t-sub">distintas etnias</div>
+    </div>
+  </div>
+
+  <div class="charts-grid">
+    <div class="chart-card">
+      <h4>Procedencia por país</h4>
+      <canvas id="c-pais" height="220"></canvas>
+    </div>
+    <div class="chart-card">
+      <h4>Creencia religiosa</h4>
+      <canvas id="c-credo" height="220"></canvas>
+    </div>
+    <div class="chart-card full">
+      <h4>Top barrios de residencia</h4>
+      <canvas id="c-barrios" height="180"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     D3 · INCLUSIÓN
+════════════════════════════════════════════ -->
+<section id="d3" class="section">
+  <div class="sec-header">
+    <div class="icon-box" style="background:var(--pink-l)">♿</div>
+    <div>
+      <h2>D3 · Inclusión e Integración</h2>
+      <p>Discapacidades, capacidades excepcionales y participación extracurricular</p>
+    </div>
+  </div>
+
+  <div class="tiles">
+    <div class="tile accent-pink">
+      <div class="t-label">Con discapacidad</div>
+      <div class="t-val">81</div>
+      <div class="t-sub">3.3% de la matrícula</div>
+    </div>
+    <div class="tile accent-pink">
+      <div class="t-label">Sin discapacidad</div>
+      <div class="t-val">2.337</div>
+      <div class="t-sub">96.7%</div>
+    </div>
+    <div class="tile accent-pink">
+      <div class="t-label">Cap. excepcionales</div>
+      <div class="t-val">33</div>
+      <div class="t-sub">1.4% del total</div>
+    </div>
+    <div class="tile accent-pink">
+      <div class="t-label">Otra actividad</div>
+      <div class="t-val">386</div>
+      <div class="t-sub">16.0% participan</div>
+    </div>
+    <div class="tile accent-pink">
+      <div class="t-label">Tipos discapacidad</div>
+      <div class="t-val">11</div>
+      <div class="t-sub">clasificaciones</div>
+    </div>
+    <div class="tile accent-pink">
+      <div class="t-label">Seguro estudiantil</div>
+      <div class="t-val">29</div>
+      <div class="t-sub">con cobertura</div>
+    </div>
+  </div>
+
+  <div class="charts-grid">
+    <div class="chart-card">
+      <h4>Tipos de discapacidad</h4>
+      <canvas id="c-disc" height="260"></canvas>
+    </div>
+    <div class="chart-card">
+      <h4>Capacidades excepcionales</h4>
+      <canvas id="c-cap" height="260"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     D4 · TERRITORIO
+════════════════════════════════════════════ -->
+<section id="d4" class="section">
+  <div class="sec-header">
+    <div class="icon-box" style="background:var(--violet-l)">🗺️</div>
+    <div>
+      <h2>D4 · Territorio y Condiciones de Vida</h2>
+      <p>Estrato, SISBEN, PAE, transporte y composición familiar</p>
+    </div>
+  </div>
+
+  <div class="tiles">
+    <div class="tile accent-violet">
+      <div class="t-label">Estrato 1</div>
+      <div class="t-val">1.914</div>
+      <div class="t-sub">79.2% de la matrícula</div>
+    </div>
+    <div class="tile accent-violet">
+      <div class="t-label">Con SISBEN</div>
+      <div class="t-val">2.017</div>
+      <div class="t-sub">83.4%</div>
+    </div>
+    <div class="tile accent-violet">
+      <div class="t-label">Benefic. PAE</div>
+      <div class="t-val">675</div>
+      <div class="t-sub">27.9% con alimentación</div>
+    </div>
+    <div class="tile accent-violet">
+      <div class="t-label">Ruta escolar</div>
+      <div class="t-val">201</div>
+      <div class="t-sub">8.3% usa transporte</div>
+    </div>
+    <div class="tile accent-violet">
+      <div class="t-label">Prom. familia</div>
+      <div class="t-val">2.8</div>
+      <div class="t-sub">miembros por hogar</div>
+    </div>
+    <div class="tile accent-violet">
+      <div class="t-label">Acción social</div>
+      <div class="t-val">238</div>
+      <div class="t-sub">beneficiarios</div>
+    </div>
+  </div>
+
+  <div class="charts-grid">
+    <div class="chart-card">
+      <h4>Distribución por estrato</h4>
+      <canvas id="c-estrato" height="220"></canvas>
+    </div>
+    <div class="chart-card">
+      <h4>Programa de Alimentación Escolar</h4>
+      <canvas id="c-pae" height="220"></canvas>
+    </div>
+    <div class="chart-card full">
+      <h4>Composición del núcleo familiar</h4>
+      <canvas id="c-familia" height="180"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     D5 · TRANSFORMACIÓN
+════════════════════════════════════════════ -->
+<section id="d5" class="section">
+  <div class="sec-header">
+    <div class="icon-box" style="background:var(--amber-l)">✨</div>
+    <div>
+      <h2>D5 · Transformación de Entornos</h2>
+      <p>Acudientes, nivel educativo familiar y condiciones socioeconómicas</p>
+    </div>
+  </div>
+
+  <div class="tiles">
+    <div class="tile accent-amber">
+      <div class="t-label">Acud. — Madre</div>
+      <div class="t-val">1.956</div>
+      <div class="t-sub">80.9% de acudientes</div>
+    </div>
+    <div class="tile accent-amber">
+      <div class="t-label">Acud. — Padre</div>
+      <div class="t-val">187</div>
+      <div class="t-sub">7.7%</div>
+    </div>
+    <div class="tile accent-amber">
+      <div class="t-label">Acud. — Abuela/o</div>
+      <div class="t-val">153</div>
+      <div class="t-sub">6.3%</div>
+    </div>
+    <div class="tile accent-amber">
+      <div class="t-label">Edu. media acud.</div>
+      <div class="t-val">1.262</div>
+      <div class="t-sub">52.2% bachillerato</div>
+    </div>
+    <div class="tile accent-amber">
+      <div class="t-label">Acud. ama de casa</div>
+      <div class="t-val">1.011</div>
+      <div class="t-sub">41.8%</div>
+    </div>
+    <div class="tile accent-amber">
+      <div class="t-label">Edu. superior acud.</div>
+      <div class="t-val">179</div>
+      <div class="t-sub">7.4%</div>
+    </div>
+  </div>
+
+  <div class="charts-grid">
+    <div class="chart-card">
+      <h4>Parentesco del acudiente</h4>
+      <canvas id="c-parentesco" height="220"></canvas>
+    </div>
+    <div class="chart-card">
+      <h4>Nivel educativo acudiente</h4>
+      <canvas id="c-edu" height="220"></canvas>
+    </div>
+    <div class="chart-card full">
+      <h4>Ocupación del acudiente (top)</h4>
+      <canvas id="c-ocup" height="180"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <strong>I.E. Julio Pérez Ferrero</strong> · Cúcuta, Norte de Santander ·
+  Datos: Reporte estudiantil 2 de diciembre, 2026 · 2.418 estudiantes matriculados
+</footer>
+
+<script>
+// Nav
+function showSec(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// Paleta validada
+const P = ['#16A34A','#2563EB','#EC4899','#7C3AED','#D97706','#0891B2'];
+
+const defaults = {
+  responsive: true,
+  maintainAspectRatio: true,
+  plugins: {
+    legend: { labels: { font: { family: 'DM Sans', size: 12 }, boxWidth: 12, padding: 10 } },
+    tooltip: { titleFont: { family: 'DM Sans' }, bodyFont: { family: 'DM Sans' } }
+  }
+};
+
+// ── D1 ──
+new Chart('c-sede', {
+  type: 'bar',
+  data: {
+    labels: ['NUEVO HORIZONTE', 'SIMÓN BOLÍVAR', 'SAN MIGUEL', 'CUNDINAMARCA'],
+    datasets: [{ data: [1086, 594, 377, 361], backgroundColor: P.slice(0,4), borderRadius: 6, borderSkipped: false }]
+  },
+  options: { ...defaults, plugins: { ...defaults.plugins, legend: { display: false } },
+    scales: { x: { grid: { display: false } }, y: { grid: { color: '#f1f5f9' } } } }
+});
+
+new Chart('c-genero', {
+  type: 'doughnut',
+  data: {
+    labels: ['Femenino (51.4%)', 'Masculino (48.6%)'],
+    datasets: [{ data: [1243, 1175], backgroundColor: [P[2], P[1]], borderWidth: 2, borderColor: '#fff' }]
+  },
+  options: { ...defaults, cutout: '62%' }
+});
+
+new Chart('c-jornada', {
+  type: 'bar',
+  data: {
+    labels: ['Nuevo Horizonte', 'Simón Bolívar', 'San Miguel', 'Cundinamarca'],
+    datasets: [
+      { label: 'Mañana', data: [323,246,249,262], backgroundColor: P[0], borderRadius: 4 },
+      { label: 'Tarde',  data: [610,295,128,0],   backgroundColor: P[1], borderRadius: 4 },
+      { label: 'Única',  data: [153,53,0,99],      backgroundColor: P[4], borderRadius: 4 }
+    ]
+  },
+  options: { ...defaults, scales: { x: { stacked: true, grid: { display:false } }, y: { stacked: true, grid: { color:'#f1f5f9' } } } }
+});
+
+new Chart('c-edades', {
+  type: 'bar',
+  data: {
+    labels: ['3-5', '6-8', '9-11', '12-14', '15-17', '18+'],
+    datasets: [{ data: [79, 620, 668, 553, 450, 42], backgroundColor: P[0], borderRadius: 6, borderSkipped: false }]
+  },
+  options: { ...defaults, plugins: { ...defaults.plugins, legend: { display:false } },
+    scales: { x: { grid: { display:false } }, y: { grid: { color:'#f1f5f9' } } } }
+});
+
+new Chart('c-grado', {
+  type: 'bar',
+  data: {
+    labels: ['CUARTO', 'TERCERO', 'SEGUNDO', 'SEXTO', 'PRIMERO', 'QUINTO', 'SÉPTIMO', 'TRANSICIÓN', 'NOVENO', 'DÉCIMO', 'OCTAVO', 'UNDÉCIMO'],
+    datasets: [{ data: [242, 240, 238, 233, 229, 226, 188, 187, 171, 162, 159, 143], backgroundColor: P[0], borderRadius: 6, borderSkipped: false }]
+  },
+  options: { ...defaults, indexAxis: 'x', plugins: { ...defaults.plugins, legend: { display:false } },
+    scales: { x: { grid: { display:false } }, y: { grid: { color:'#f1f5f9' } } } }
+});
+
+// ── D2 ──
+new Chart('c-pais', {
+  type: 'doughnut',
+  data: {
+    labels: ['COLOMBIA', 'VENEZUELA', 'ECUADOR', 'MÉXICO', 'SUECIA', 'PERÚ', 'BRASIL'],
+    datasets: [{ data: [1994, 417, 3, 1, 1, 1, 1], backgroundColor: P.concat(['#94a3b8']), borderWidth: 2, borderColor: '#fff' }]
+  },
+  options: { ...defaults, cutout: '58%' }
+});
+
+new Chart('c-credo', {
+  type: 'doughnut',
+  data: {
+    labels: ['CATÓLICA', 'EVANGÉLICO', 'NINGUNA', 'PENTECOSTAL', 'TESTIGO DE JEHOVÁ', 'CRISTIANO PROTESTANTE', 'ADVENTISTA'],
+    datasets: [{ data: [1234, 288, 53, 42, 27, 18, 10], backgroundColor: P.concat(['#94a3b8']), borderWidth: 2, borderColor: '#fff' }]
+  },
+  options: { ...defaults, cutout: '58%' }
+});
+
+new Chart('c-barrios', {
+  type: 'bar',
+  data: {
+    labels: ['NUEVO HORIZONTE', 'SAN MIGUEL', 'SIMON BOLIVAR', 'SAN FERNANDO DEL RODEO', 'CUNDINAMARCA', 'LA CONQUISTA', 'PARQUES DE BOLIVAR', 'LOMA DE BOLIVAR'],
+    datasets: [{ data: [424, 235, 215, 159, 139, 72, 69, 52], backgroundColor: P[1], borderRadius: 6, borderSkipped: false }]
+  },
+  options: { ...defaults, indexAxis: 'x', plugins: { ...defaults.plugins, legend: { display:false } },
+    scales: { x: { grid: { display:false } }, y: { grid: { color:'#f1f5f9' } } } }
+});
+
+// ── D3 ──
+new Chart('c-disc', {
+  type: 'bar',
+  data: {
+    labels: ['DISCAPACIDAD INTELECTUAL', 'TRASTORNO POR DÉFICIT DE ATENCIÓN C…', 'TRASTORNOS ESPECÍFICOS DE APRENDIZA…', 'DISCAPACIDAD VISUAL BAJA VISION IRR…', 'TRASTORNO DEL ESPECTRO AUTISTA', 'TRASTORNOS ESPECÍFICOS DE APRENDIZA…', 'DISCAPACIDAD PSICOSOCIAL (MENTAL)'],
+    datasets: [{ data: [30, 11, 8, 8, 7, 5, 4], backgroundColor: P[2], borderRadius: 6, borderSkipped: false }]
+  },
+  options: { ...defaults, indexAxis: 'y', plugins: { ...defaults.plugins, legend: { display:false } },
+    scales: { x: { grid: { color:'#f1f5f9' } }, y: { grid: { display:false } } } }
+});
+
+new Chart('c-cap', {
+  type: 'doughnut',
+  data: {
+    labels: ['TALENTO EXCEPCIONAL EN ARTES O…', 'TALENTO EXCEPCIONAL EN ACTIVID…', 'CAPACIDADES EXCEPCIONALES', 'TALENTO EXCEPCIONAL EN TECNOLO…'],
+    datasets: [{ data: [15, 14, 3, 1], backgroundColor: P.slice(0,4), borderWidth: 2, borderColor: '#fff' }]
+  },
+  options: { ...defaults, cutout: '55%' }
+});
+
+// ── D4 ──
+new Chart('c-estrato', {
+  type: 'doughnut',
+  data: {
+    labels: ['Estrato 1 (79.2%)', 'Estrato 2', 'Estrato 3', 'Otros/SD'],
+    datasets: [{ data: [1914,284,105,115], backgroundColor: [P[3],P[1],P[0],'#cbd5e1'], borderWidth: 2, borderColor: '#fff' }]
+  },
+  options: { ...defaults, cutout: '62%' }
+});
+
+new Chart('c-pae', {
+  type: 'doughnut',
+  data: {
+    labels: ['SIN PAE', 'COMPLEMENTO', 'ALMUERZO'],
+    datasets: [{ data: [1743, 529, 146], backgroundColor: ['#cbd5e1', P[0], P[4]], borderWidth: 2, borderColor: '#fff' }]
+  },
+  options: { ...defaults, cutout: '58%' }
+});
+
+new Chart('c-familia', {
+  type: 'bar',
+  data: {
+    labels: ['PADRE,MADRE,HERMANOS', 'MADRE,HERMANOS', 'PADRE,MADRE', 'PADRE,MADRE,HERMANOS,ABUE…', 'MADRE', 'MADRE,HERMANOS,ABUELOS'],
+    datasets: [{ data: [852, 345, 199, 107, 99, 71], backgroundColor: P[3], borderRadius: 6, borderSkipped: false }]
+  },
+  options: { ...defaults, indexAxis: 'x', plugins: { ...defaults.plugins, legend: { display:false } },
+    scales: { x: { grid: { display:false } }, y: { grid: { color:'#f1f5f9' } } } }
+});
+
+// ── D5 ──
+new Chart('c-parentesco', {
+  type: 'doughnut',
+  data: {
+    labels: ['Madre', 'Padre', 'Abuela(O)', 'Tía(O)', 'Hermana(O)', 'Sin Dato'],
+    datasets: [{ data: [1956, 187, 153, 49, 23, 19], backgroundColor: P.concat(['#94a3b8']), borderWidth: 2, borderColor: '#fff' }]
+  },
+  options: { ...defaults, cutout: '60%' }
+});
+
+new Chart('c-edu', {
+  type: 'bar',
+  data: {
+    labels: ['Finalizó 11°', 'Finalizó 5°', 'Finalizó 9°', 'Finalizó pregrado universitario', 'Finalizó algún grado entre 6° y 8°', 'Sin dato'],
+    datasets: [{ data: [1262, 252, 220, 179, 165, 95], backgroundColor: P[4], borderRadius: 6, borderSkipped: false }]
+  },
+  options: { ...defaults, indexAxis: 'y', plugins: { ...defaults.plugins, legend: { display:false } },
+    scales: { x: { grid: { color:'#f1f5f9' } }, y: { grid: { display:false } } } }
+});
+
+new Chart('c-ocup', {
+  type: 'bar',
+  data: {
+    labels: ['AMA DE CASA', 'HOGAR', 'INDEPENDIENTE', 'COMERCIANTE', 'OFICIOS VARIOS', 'ZAPATERIA', 'EMPLEADA'],
+    datasets: [{ data: [1011, 177, 149, 104, 71, 53, 43], backgroundColor: P[4], borderRadius: 6, borderSkipped: false }]
+  },
+  options: { ...defaults, indexAxis: 'x', plugins: { ...defaults.plugins, legend: { display:false } },
+    scales: { x: { grid: { display:false } }, y: { grid: { color:'#f1f5f9' } } } }
+});
+</script>
+</body>
+</html>
