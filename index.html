@@ -454,7 +454,7 @@ h1,h2,h3,h4,h5 { font-family: 'Syne', sans-serif; }
     <div class="tile accent-blue">
       <div class="t-label">Grupos étnicos</div>
       <div class="t-val">9</div>
-      <div class="t-sub">distintas etnias</div>
+      <div class="t-sub">14 estudiantes identificados</div>
     </div>
   </div>
 
@@ -466,6 +466,10 @@ h1,h2,h3,h4,h5 { font-family: 'Syne', sans-serif; }
     <div class="chart-card">
       <h4>Creencia religiosa</h4>
       <canvas id="c-credo" height="220"></canvas>
+    </div>
+    <div class="chart-card">
+      <h4>Grupos étnicos identificados</h4>
+      <canvas id="c-etnia" height="220"></canvas>
     </div>
     <div class="chart-card full">
       <h4>Top barrios de residencia</h4>
@@ -750,6 +754,16 @@ new Chart('c-credo', {
     datasets: [{ data: [1234, 288, 53, 42, 27, 18, 10], backgroundColor: P.concat(['#94a3b8']), borderWidth: 2, borderColor: '#fff' }]
   },
   options: { ...defaults, cutout: '58%' }
+});
+
+new Chart('c-etnia', {
+  type: 'bar',
+  data: {
+    labels: ['BARÍ (MOTILON)', 'ACHAGUA', 'MAKAGUAJE O MACAGUAJE', 'MIRAÑA', 'ZENÚ', 'ARHUACO (IJKA)', 'NONUYA', 'NEGRITUDES', 'MUISCA'],
+    datasets: [{ data: [4, 3, 1, 1, 1, 1, 1, 1, 1], backgroundColor: P[1], borderRadius: 6, borderSkipped: false }]
+  },
+  options: { ...defaults, indexAxis: 'y', plugins: { ...defaults.plugins, legend: { display:false } },
+    scales: { x: { grid: { color:'#f1f5f9' } }, y: { grid: { display:false } } } }
 });
 
 new Chart('c-barrios', {
