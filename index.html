@@ -275,6 +275,31 @@ h1,h2,h3,h4,h5 { font-family: 'Syne', sans-serif; }
 }
 .footer strong { color: #fff; }
 
+/* ── TABLA ETNIA ── */
+.etnia-wrap { overflow-x: auto; }
+.etnia-filters {
+  display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;
+}
+.efil {
+  padding: 4px 12px; border-radius: 999px;
+  border: 1px solid var(--gray-300); background: #fff;
+  font-size: 12px; cursor: pointer; font-family: 'DM Sans', sans-serif;
+  transition: all .15s;
+}
+.efil.on { background: var(--blue); color: #fff; border-color: var(--blue); }
+.etnia-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.etnia-table th {
+  background: var(--gray-100); font-weight: 600; font-size: 11px;
+  text-transform: uppercase; letter-spacing: .06em;
+  padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--gray-200);
+}
+.etnia-table td { padding: 8px 12px; border-bottom: 1px solid var(--gray-100); }
+.etnia-table tr:hover td { background: var(--blue-l); }
+.etnia-badge {
+  display: inline-block; padding: 2px 8px; border-radius: 999px;
+  font-size: 11px; font-weight: 600;
+}
+
 /* responsive */
 @media (max-width: 700px) {
   .header-top { padding: 16px; gap: 12px; }
@@ -474,6 +499,25 @@ h1,h2,h3,h4,h5 { font-family: 'Syne', sans-serif; }
     <div class="chart-card full">
       <h4>Top barrios de residencia</h4>
       <canvas id="c-barrios" height="180"></canvas>
+    </div>
+    <div class="chart-card full">
+      <h4>Estudiantes con grupo étnico identificado — detalle por sede y grado</h4>
+      <div class="etnia-filters" id="etnia-filters">
+        <button class="efil on" onclick="filtrarEtnia('TODOS', this)">Todos (14)</button>
+      </div>
+      <div class="etnia-wrap">
+        <table class="etnia-table" id="etnia-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Grupo étnico</th>
+              <th>Sede</th>
+              <th>Grado</th>
+            </tr>
+          </thead>
+          <tbody id="etnia-tbody"></tbody>
+        </table>
+      </div>
     </div>
   </div>
 </section>
@@ -755,6 +799,44 @@ new Chart('c-credo', {
   },
   options: { ...defaults, cutout: '58%' }
 });
+
+// ── Tabla etnia detalle ──
+const etniaData = [{"etnia": "Achagua", "sede": "CUNDINAMARCA", "grado": "SÉPTIMO"}, {"etnia": "Makaguaje o Macaguaje", "sede": "CUNDINAMARCA", "grado": "NOVENO"}, {"etnia": "Achagua", "sede": "CUNDINAMARCA", "grado": "DÉCIMO"}, {"etnia": "Miraña", "sede": "CUNDINAMARCA", "grado": "DÉCIMO"}, {"etnia": "Zenú", "sede": "CUNDINAMARCA", "grado": "UNDÉCIMO"}, {"etnia": "Arhuaco (IJKA)", "sede": "SAN MIGUEL", "grado": "QUINTO"}, {"etnia": "Nonuya", "sede": "SAN MIGUEL", "grado": "TERCERO"}, {"etnia": "Negritudes", "sede": "NUEVO HORIZONTE", "grado": "QUINTO"}, {"etnia": "Barí (Motilon)", "sede": "NUEVO HORIZONTE", "grado": "QUINTO"}, {"etnia": "Muisca", "sede": "NUEVO HORIZONTE", "grado": "DÉCIMO"}, {"etnia": "Letuama", "sede": "NUEVO HORIZONTE", "grado": "DÉCIMO"}, {"etnia": "Barí (Motilon)", "sede": "SIMÓN BOLÍVAR", "grado": "OCTAVO"}, {"etnia": "Achagua", "sede": "SIMÓN BOLÍVAR", "grado": "NOVENO"}, {"etnia": "Wayuu", "sede": "SIMÓN BOLÍVAR", "grado": "NOVENO"}, {"etnia": "Afrodescendiente", "sede": "SIMÓN BOLÍVAR", "grado": "QUINTO"}, {"etnia": "Barí (Motilon)", "sede": "SIMÓN BOLÍVAR", "grado": "DÉCIMO"}, {"etnia": "Barí (Motilon)", "sede": "SIMÓN BOLÍVAR", "grado": "DÉCIMO"}];
+const etniaCols = {
+  'Achagua':'#2563EB','Barí (Motilon)':'#16A34A','Makaguaje o Macaguaje':'#EC4899',
+  'Miraña':'#7C3AED','Zenú':'#D97706','Arhuaco (IJKA)':'#0891B2',
+  'Nonuya':'#EC4899','Negritudes':'#374151','Muisca':'#D97706',
+  'Letuama':'#16A34A','Wayuu':'#7C3AED','Afrodescendiente':'#0891B2'
+};
+
+// Crear botones de filtro
+const filtersDiv = document.getElementById('etnia-filters');
+const grupos = [...new Set(etniaData.map(r=>r.etnia))].sort();
+grupos.forEach(g => {
+  const cnt = etniaData.filter(r=>r.etnia===g).length;
+  const btn = document.createElement('button');
+  btn.className = 'efil';
+  btn.textContent = g + ' (' + cnt + ')';
+  btn.onclick = function() { filtrarEtnia(g, this); };
+  filtersDiv.appendChild(btn);
+});
+
+function filtrarEtnia(grupo, btn) {
+  document.querySelectorAll('.efil').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  const tbody = document.getElementById('etnia-tbody');
+  const rows = grupo === 'TODOS' ? etniaData : etniaData.filter(r => r.etnia === grupo);
+  tbody.innerHTML = rows.map((r, i) => {
+    const col = etniaCols[r.etnia] || '#64748b';
+    return `<tr>
+      <td style="color:var(--gray-400);font-size:11px;">${i+1}</td>
+      <td><span class="etnia-badge" style="background:${col}22;color:${col}">${r.etnia}</span></td>
+      <td>${r.sede}</td>
+      <td>${r.grado}</td>
+    </tr>`;
+  }).join('');
+}
+filtrarEtnia('TODOS', document.querySelector('.efil.on'));
 
 new Chart('c-etnia', {
   type: 'bar',
